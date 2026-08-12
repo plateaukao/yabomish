@@ -37,3 +37,6 @@ yabomish_data/ner/wiki_ner_entities.parquet
 site/node_modules/
 site/dist/
 site/.astro/
+# release.sh 產出的公證 zip
+/YabomishIM.zip
+/YabomishPrefs.zip

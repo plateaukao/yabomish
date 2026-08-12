@@ -47,6 +47,14 @@ build_im() {
     done
     [ -d "$IM_RES/tables" ] && cp -R "$IM_RES/tables" "$IM_APP/Contents/Resources/"
 
+    # 蝦頭方向／狀態列名稱：build 階段套用（release.sh 簽章後 bundle 不可再改）
+    local ICON; ICON=$(defaults read $IM_BUNDLE_ID iconDirection 2>/dev/null || echo "left")
+    [ "$ICON" = "right" ] && [ -f "$IM_RES/icon_right.tiff" ] && cp "$IM_RES/icon_right.tiff" "$IM_APP/Contents/Resources/icon.tiff"
+    local LBL; LBL=$(defaults read $IM_BUNDLE_ID menuBarLabel 2>/dev/null || echo "yabomish")
+    case "$LBL" in
+        yabo) /usr/libexec/PlistBuddy -c "Set :CFBundleName Yabo" "$IM_APP/Contents/Info.plist";;
+    esac
+
     # 聯想／詞庫基礎語料（極簡版不含）
     if [ "$MODE" != "min" ]; then
         for f in emoji_char_map.json \
@@ -107,17 +115,23 @@ install_im() {
     sudo cp -R "$IM_APP" "$INSTALL_DIR/"
     sudo chmod -R a+rX "$INSTALL_DIR/YabomishIM.app"
 
-    # 套用已有的蝦頭方向設定（不詢問，可從管理程式調整）
-    local DIR="$INSTALL_DIR/YabomishIM.app/Contents/Resources"
-    local ICON; ICON=$(defaults read $IM_BUNDLE_ID iconDirection 2>/dev/null || echo "left")
-    [ "$ICON" = "right" ] && [ -f "$DIR/icon_right.tiff" ] && sudo cp "$DIR/icon_right.tiff" "$DIR/icon.tiff"
+    # 已簽章（Developer ID）的 app 不可再修改 bundle 內容，否則破壞簽章封條
+    # （客製已於 build_im 簽章前套用；-dvv 才會列出 Authority 鏈）
+    if codesign -dvv "$INSTALL_DIR/YabomishIM.app" 2>&1 | grep -q "Authority=Developer ID"; then
+        warn "已簽章版本：跳過蝦頭方向／狀態列名稱客製（會破壞簽章）"
+    else
+        # 套用已有的蝦頭方向設定（不詢問，可從管理程式調整）
+        local DIR="$INSTALL_DIR/YabomishIM.app/Contents/Resources"
+        local ICON; ICON=$(defaults read $IM_BUNDLE_ID iconDirection 2>/dev/null || echo "left")
+        [ "$ICON" = "right" ] && [ -f "$DIR/icon_right.tiff" ] && sudo cp "$DIR/icon_right.tiff" "$DIR/icon.tiff"
 
-    # 套用已有的狀態列名稱設定
-    local PLIST="$INSTALL_DIR/YabomishIM.app/Contents/Info.plist"
-    local LBL; LBL=$(defaults read $IM_BUNDLE_ID menuBarLabel 2>/dev/null || echo "yabomish")
-    case "$LBL" in
-        yabo) sudo /usr/libexec/PlistBuddy -c "Set :CFBundleName Yabo" "$PLIST";;
-    esac
+        # 套用已有的狀態列名稱設定
+        local PLIST="$INSTALL_DIR/YabomishIM.app/Contents/Info.plist"
+        local LBL; LBL=$(defaults read $IM_BUNDLE_ID menuBarLabel 2>/dev/null || echo "yabomish")
+        case "$LBL" in
+            yabo) sudo /usr/libexec/PlistBuddy -c "Set :CFBundleName Yabo" "$PLIST";;
+        esac
+    fi
 
     # 字表
     mkdir -p "$USER_DIR/tables"
