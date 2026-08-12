@@ -39,6 +39,44 @@
     <key>tsInputMethodKeyboardLayoutOverrideKey</key>
     <string>com.apple.keylayout.ABC</string>
     <key>tsInputMethodIconFileKey</key>
-    <string>icon.tiff</string>
+    <string>menu_icon.pdf</string>
+    <!-- macOS 26 起選單圖示走 input mode 的 icon key（模板自動反轉）；
+         無 mode 的輸入法會改用 app icon（彩色、不反轉）。比照 Squirrel／Apple 內建輸入法宣告單一 mode。 -->
+    <key>ComponentInputModeDict</key>
+    <dict>
+        <key>tsInputModeListKey</key>
+        <dict>
+            <!-- 比照 Squirrel：mode key＝bundle id，TISInputSourceID 另外宣告 -->
+            <key>com.yabomishim.inputmethod.YabomishIM</key>
+            <dict>
+                <key>TISInputSourceID</key>
+                <string>com.yabomishim.inputmethod.YabomishIM.Yabomish</string>
+                <key>TISIntendedLanguage</key>
+                <string>zh-Hant</string>
+                <key>tsInputModeCharacterRepertoireKey</key>
+                <array>
+                    <string>zh-Hant</string>
+                </array>
+                <key>tsInputModeDefaultStateKey</key>
+                <true/>
+                <key>tsInputModeIsVisibleKey</key>
+                <true/>
+                <key>tsInputModeMenuIconFileKey</key>
+                <string>menu_icon.pdf</string>
+                <key>tsInputModeAlternateMenuIconFileKey</key>
+                <string>menu_icon.pdf</string>
+                <key>tsInputModePaletteIconFileKey</key>
+                <string>menu_icon.pdf</string>
+                <key>tsInputModePrimaryInScriptKey</key>
+                <true/>
+                <key>tsInputModeScriptKey</key>
+                <string>smUnicodeScript</string>
+            </dict>
+        </dict>
+        <key>tsVisibleInputModeOrderedArrayKey</key>
+        <array>
+            <string>com.yabomishim.inputmethod.YabomishIM.Yabomish</string>
+        </array>
+    </dict>
 </dict>
 </plist>

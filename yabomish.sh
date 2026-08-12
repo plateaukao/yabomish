@@ -40,12 +40,16 @@ build_im() {
     /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${VER}.${STAMP}.${HASH}" "$IM_APP/Contents/Info.plist"
 
     # 核心資源（所有版本都包含：打字、查碼、繁簡轉換）
-    for f in icon.tiff icon.icns icon_right.tiff icon_left.tiff \
+    for f in icon.tiff icon.icns icon_right.tiff icon_left.tiff menu_icon.pdf \
              zhuyin_data.json pinyin_data.json t2s.json s2t.json \
              char_freq.json; do
         [ -f "$IM_RES/$f" ] && cp "$IM_RES/$f" "$IM_APP/Contents/Resources/"
     done
     [ -d "$IM_RES/tables" ] && cp -R "$IM_RES/tables" "$IM_APP/Contents/Resources/"
+    # 選單顯示名稱（input mode key -> "Yabomish"）
+    for d in "$IM_RES"/*.lproj; do
+        [ -d "$d" ] && cp -R "$d" "$IM_APP/Contents/Resources/"
+    done
 
     # 蝦頭方向／狀態列名稱：build 階段套用（release.sh 簽章後 bundle 不可再改）
     local ICON; ICON=$(defaults read $IM_BUNDLE_ID iconDirection 2>/dev/null || echo "left")
